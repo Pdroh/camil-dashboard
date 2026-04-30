@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAMIL × SPOT — Dashboard Operacional</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --camil-red: #C8102E;
+    --camil-dark: #1a0a0e;
+    --bg: #0f1117;
+    --card: #1c1f2e;
+    --card2: #242838;
+    --text: #e8eaf0;
+    --muted: #8b93a7;
+    --border: #2e3347;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --blue: #3b82f6;
+    --purple: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #1a0508 0%, #2d0910 50%, #1a0508 100%);
+    border-bottom: 2px solid var(--camil-red);
+    padding: 20px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo-block { display: flex; align-items: center; gap: 16px; }
+  .logo-camil {
+    background: var(--camil-red); color: white;
+    font-size: 22px; font-weight: 900; letter-spacing: 2px;
+    padding: 6px 14px; border-radius: 4px;
+  }
+  .logo-sep { color: var(--muted); font-size: 20px; }
+  .logo-spot {
+    color: white; font-size: 20px; font-weight: 700; letter-spacing: 1px;
+  }
+  .header-title { font-size: 14px; color: var(--muted); letter-spacing: 0.5px; }
+  .header-date { color: var(--muted); font-size: 13px; text-align: right; }
+
+  /* MAIN */
+  main { max-width: 1400px; margin: 0 auto; padding: 28px 24px; }
+
+  /* SECTION TITLE */
+  .section-title {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--camil-red);
+    margin: 32px 0 16px;
+  }
+  .section-title::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* KPI CARDS */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;
+    margin-bottom: 8px;
+  }
+  .kpi-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px 22px;
+    position: relative; overflow: hidden;
+  }
+  .kpi-card::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 4px; height: 100%;
+  }
+  .kpi-card.red::before { background: var(--camil-red); }
+  .kpi-card.green::before { background: var(--green); }
+  .kpi-card.amber::before { background: var(--amber); }
+  .kpi-card.blue::before { background: var(--blue); }
+  .kpi-card.purple::before { background: var(--purple); }
+  .kpi-label { font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .kpi-value { font-size: 32px; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+  .kpi-sub { font-size: 12px; color: var(--muted); }
+  .kpi-card.red .kpi-value { color: #ff6b7a; }
+  .kpi-card.green .kpi-value { color: #4ade80; }
+  .kpi-card.amber .kpi-value { color: #fbbf24; }
+  .kpi-card.blue .kpi-value { color: #60a5fa; }
+  .kpi-card.purple .kpi-value { color: #c084fc; }
+
+  /* CHART GRID */
+  .chart-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .chart-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .chart-grid-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; margin-bottom: 16px; }
+  .chart-grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 900px) {
+    .chart-grid-2, .chart-grid-3, .chart-grid-1-2, .chart-grid-2-1 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* CHART CARD */
+  .chart-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px;
+  }
+  .chart-card-title {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.6px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 16px;
+  }
+  .chart-wrapper { position: relative; }
+
+  /* TABLE */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th {
+    background: var(--card2); color: var(--muted);
+    font-size: 11px; font-weight: 600; letter-spacing: 0.8px;
+    text-transform: uppercase; padding: 10px 12px; text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); color: var(--text); }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: rgba(255,255,255,0.03); }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;
+  }
+  .badge-red { background: rgba(200,16,46,0.2); color: #ff6b7a; }
+  .badge-green { background: rgba(34,197,94,0.15); color: #4ade80; }
+  .badge-amber { background: rgba(245,158,11,0.15); color: #fbbf24; }
+  .badge-blue { background: rgba(59,130,246,0.15); color: #60a5fa; }
+
+  /* PROGRESS BAR */
+  .progress-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .progress-label { font-size: 12px; color: var(--text); min-width: 160px; text-align: right; }
+  .progress-bar-bg { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 4px; }
+  .progress-value { font-size: 12px; font-weight: 700; min-width: 40px; text-align: right; color: var(--muted); }
+
+  /* FOOTER */
+  footer { text-align: center; padding: 24px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--border); margin-top: 32px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-block">
+    <div class="logo-camil">CAMIL</div>
+    <div class="logo-sep">×</div>
+    <div class="logo-spot">SPOT</div>
+    <div style="border-left:1px solid var(--border); margin-left:8px; padding-left:16px;">
+      <div style="font-size:16px; font-weight:700; color:var(--text);">Dashboard Operacional</div>
+      <div class="header-title">Turnover · MPDV · Base GTM</div>
+    </div>
+  </div>
+  <div class="header-date">
+    Referência: Jan–Abr 2026<br>
+    <span style="color:var(--text); font-weight:600;">SpotPromo × Camil</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- KPIs -->
+  <div class="section-title">Visão Geral</div>
+  <div class="kpi-grid">
+    <div class="kpi-card red">
+      <div class="kpi-label">Desligamentos</div>
+      <div class="kpi-value">312</div>
+      <div class="kpi-sub">Jan–Abr 2026</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Turnover Real</div>
+      <div class="kpi-value">186</div>
+      <div class="kpi-sub">59,6% do total</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Efetivações</div>
+      <div class="kpi-value">82</div>
+      <div class="kpi-sub">26,3% — saídas positivas</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">MPDV em Estoque</div>
+      <div class="kpi-value">204k</div>
+      <div class="kpi-sub">204.386 peças distribuídas</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-label">Rotas GTM</div>
+      <div class="kpi-value">3.753</div>
+      <div class="kpi-sub">SPOT · CAMIL · Compartilhado</div>
+    </div>
+  </div>
+
+  <!-- TURNOVER -->
+  <div class="section-title">Turnover de Promotores</div>
+
+  <div class="chart-grid-1-2">
+    <div class="chart-card">
+      <div class="chart-card-title">Turnover vs Não Turnover</div>
+      <div class="chart-wrapper" style="height:220px">
+        <canvas id="chartTurnoverDonut"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-title">Rescisões por Mês</div>
+      <div class="chart-wrapper" style="height:220px">
+        <canvas id="chartRescisoesMes"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="chart-card-title">Top Motivos de Desligamento</div>
+      <div class="chart-wrapper" style="height:260px">
+        <canvas id="chartMotivos"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-title">Tipo de Desligamento</div>
+      <div class="chart-wrapper" style="height:260px">
+        <canvas id="chartTipoDesl"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-grid-2-1">
+    <div class="chart-card">
+      <div class="chart-card-title">Top 10 Cidades com Mais Desligamentos</div>
+      <div class="chart-wrapper" style="height:240px">
+        <canvas id="chartCidades"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-title">Regime de Contratação</div>
+      <div class="chart-wrapper" style="height:240px">
+        <canvas id="chartRegime"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- MPDV -->
+  <div class="section-title">MPDV — Material de Ponto de Venda</div>
+
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="chart-card-title">Distribuição por Categoria</div>
+      <div class="chart-wrapper" style="height:280px">
+        <canvas id="chartMpdvCat"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-title">Saldo por Praça / Regional</div>
+      <div style="margin-top:4px">
+        <div class="progress-row"><div class="progress-label">BH</div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:100%;background:#3b82f6"></div></div><div class="progress-value">68.444</div></div>
+        <div class="progress-row"><div class="progress-label">MS</div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:65.9%;background:#8b5cf6"></div></div><div class="progress-value">45.091</div></div>
+        <div class="progress-row"><div class="progress-label">SPC</div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:55.6%;background:#06b6d4"></div></div><div class="progress-value">38.054</div></div>
+        <div class="progress-row"><div class="progress-label">PB</div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:37.3%;background:#10b981"></div></div><div class="progress-value">25.537</div></div>
+        <div class="progress-row"><div class="progress-label">SC</div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:12.4%;background:#f59e0b"></div></div><div class="progress-value">8.480</div></div>
+        <div class="progress-row"><div class="progress-label">ES</div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:9.7%;background:#ef4444"></div></div><div class="progress-value">6.628</div></div>
+        <div class="progress-row"><div class="progress-label">BA</div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:4.7%;background:#f97316"></div></div><div class="progress-value">3.189</div></div>
+        <div class="progress-row"><div class="progress-label">MA</div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:2.9%;background:#84cc16"></div></div><div class="progress-value">2.003</div></div>
+        <div class="progress-row"><div class="progress-label">RN</div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:2.7%;background:#ec4899"></div></div><div class="progress-value">1.815</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BASE GTM -->
+  <div class="section-title">Base GTM — Rotas &amp; Cobertura</div>
+
+  <div class="chart-grid-3">
+    <div class="chart-card">
+      <div class="chart-card-title">Origem das Rotas</div>
+      <div class="chart-wrapper" style="height:220px">
+        <canvas id="chartGtmOrigem"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-title">Rotas por Diretoria</div>
+      <div class="chart-wrapper" style="height:220px">
+        <canvas id="chartGtmDiretoria"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-title">Rotas por Canal</div>
+      <div class="chart-wrapper" style="height:220px">
+        <canvas id="chartGtmCanal"></canvas>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Dashboard Operacional CAMIL × SPOT &nbsp;·&nbsp; Ref. Jan–Abr 2026 &nbsp;·&nbsp; Dados extraídos de ZIP CAMIL.xlsx
+</footer>
+
+<script>
+Chart.defaults.color = '#8b93a7';
+Chart.defaults.borderColor = '#2e3347';
+Chart.defaults.font.family = "'Segoe UI', system-ui, sans-serif";
+Chart.defaults.font.size = 11;
+
+const COLORS = {
+  red: '#C8102E', redLight: '#ff6b7a',
+  green: '#22c55e', greenLight: '#4ade80',
+  amber: '#f59e0b', amberLight: '#fbbf24',
+  blue: '#3b82f6', blueLight: '#60a5fa',
+  purple: '#a855f7', purpleLight: '#c084fc',
+  cyan: '#06b6d4', orange: '#f97316', pink: '#ec4899',
+  teal: '#14b8a6', lime: '#84cc16', indigo: '#6366f1'
+};
+const PALETTE = [COLORS.blue, COLORS.red, COLORS.green, COLORS.amber, COLORS.purple, COLORS.cyan, COLORS.orange, COLORS.pink, COLORS.teal, COLORS.lime];
+
+function donutOpts(labels, data, colors) {
+  return {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data, backgroundColor: colors, borderColor: '#1c1f2e', borderWidth: 3, hoverOffset: 6 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '65%',
+      plugins: {
+        legend: { position: 'bottom', labels: { padding: 12, boxWidth: 12, font: { size: 11 } } },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw.toLocaleString('pt-BR')} (${(ctx.raw / ctx.dataset.data.reduce((a,b)=>a+b,0)*100).toFixed(1)}%)` } }
+      }
+    }
+  };
+}
+
+function barOpts(labels, data, color, horizontal=false) {
+  return {
+    type: 'bar',
+    data: { labels, datasets: [{ data, backgroundColor: color + 'cc', borderColor: color, borderWidth: 1, borderRadius: 4 }] },
+    options: {
+      indexAxis: horizontal ? 'y' : 'x',
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.raw.toLocaleString('pt-BR')}` } } },
+      scales: {
+        x: { grid: { color: '#2e3347' }, ticks: { maxRotation: 30 } },
+        y: { grid: { color: '#2e3347' } }
+      }
+    }
+  };
+}
+
+// 1. Turnover donut
+new Chart(document.getElementById('chartTurnoverDonut'), donutOpts(
+  ['Turnover Real (SIM)', 'Não Turnover (Efetivação/Cobertura)'],
+  [186, 126],
+  [COLORS.red, COLORS.green]
+));
+
+// 2. Rescisões por mês
+new Chart(document.getElementById('chartRescisoesMes'), {
+  type: 'bar',
+  data: {
+    labels: ['Jan/26', 'Fev/26', 'Mar/26', 'Abr/26'],
+    datasets: [{
+      label: 'Desligamentos',
+      data: [55, 111, 73, 73],
+      backgroundColor: [COLORS.blue+'bb', COLORS.red+'bb', COLORS.amber+'bb', COLORS.amber+'bb'],
+      borderColor: [COLORS.blue, COLORS.red, COLORS.amber, COLORS.amber],
+      borderWidth: 1, borderRadius: 5
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#2e3347' } },
+      y: { grid: { color: '#2e3347' }, beginAtZero: true }
+    }
+  }
+});
+
+// 3. Motivos
+new Chart(document.getElementById('chartMotivos'), {
+  type: 'bar',
+  data: {
+    labels: ['Efetivação', 'Baixa Produtividade', 'Motivos Pessoais', 'Cob. Férias', 'Faltas Injust.', 'Nova Oport.', 'Colab. Sumiu', 'Solic. Cliente'],
+    datasets: [{
+      data: [82, 67, 55, 33, 16, 12, 7, 4],
+      backgroundColor: PALETTE.map(c => c + 'cc'),
+      borderColor: PALETTE,
+      borderWidth: 1, borderRadius: 4
+    }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#2e3347' }, beginAtZero: true },
+      y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// 4. Tipo desligamento
+new Chart(document.getElementById('chartTipoDesl'), donutOpts(
+  ['Efetivação', 'API', 'Pedido Demissão', 'Térm. Contrato', 'Telegrama', 'Óbito'],
+  [82, 82, 74, 63, 7, 2],
+  [COLORS.green, COLORS.blue, COLORS.red, COLORS.amber, COLORS.orange, COLORS.purple]
+));
+
+// 5. Cidades
+new Chart(document.getElementById('chartCidades'), {
+  type: 'bar',
+  data: {
+    labels: ['São Paulo', 'Belo Horizonte', 'Rio de Janeiro', 'Brasília', 'Santo André', 'Curitiba', 'Guarulhos', 'Salvador', 'Campinas', 'SP (variação)'],
+    datasets: [{
+      data: [37, 13, 12, 11, 9, 8, 6, 6, 5, 5],
+      backgroundColor: COLORS.blue + 'aa',
+      borderColor: COLORS.blue,
+      borderWidth: 1, borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#2e3347' }, ticks: { maxRotation: 40, font: { size: 10 } } },
+      y: { grid: { color: '#2e3347' }, beginAtZero: true }
+    }
+  }
+});
+
+// 6. Regime
+new Chart(document.getElementById('chartRegime'), donutOpts(
+  ['Temporário (TMP)', 'CLT'],
+  [175, 137],
+  [COLORS.amber, COLORS.blue]
+));
+
+// 7. MPDV categorias
+new Chart(document.getElementById('chartMpdvCat'), donutOpts(
+  ['Multicat', 'Pescados', 'Biscoito', 'Massas', 'Grãos', 'Azeite', 'Adoçados', 'Café'],
+  [85329, 74545, 29073, 6731, 4170, 2201, 1488, 849],
+  [COLORS.blue, COLORS.cyan, COLORS.amber, COLORS.green, COLORS.orange, COLORS.purple, COLORS.pink, COLORS.teal]
+));
+
+// 8. GTM Origem
+new Chart(document.getElementById('chartGtmOrigem'), donutOpts(
+  ['SPOT', 'CAMIL', 'Compartilhado'],
+  [2507, 917, 324],
+  [COLORS.blue, COLORS.red, COLORS.amber]
+));
+
+// 9. GTM Diretoria
+new Chart(document.getElementById('chartGtmDiretoria'), {
+  type: 'bar',
+  data: {
+    labels: ['RIMES', 'GSP', 'Nordeste', 'Sul', 'KA II', 'Centro-Norte', 'INTSP', 'KA I'],
+    datasets: [{
+      data: [1487, 448, 447, 406, 331, 298, 216, 109],
+      backgroundColor: PALETTE.map(c => c + 'cc'),
+      borderColor: PALETTE,
+      borderWidth: 1, borderRadius: 4
+    }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#2e3347' }, beginAtZero: true },
+      y: { grid: { display: false }, ticks: { font: { size: 10 } } }
+    }
+  }
+});
+
+// 10. GTM Canal
+new Chart(document.getElementById('chartGtmCanal'), donutOpts(
+  ['Varejo', 'Cash & Carry', 'Key Account'],
+  [2001, 1490, 261],
+  [COLORS.green, COLORS.blue, COLORS.purple]
+));
+</script>
+</body>
+</html>
